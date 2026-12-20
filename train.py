@@ -45,7 +45,7 @@ def main():
     }
     fitted={}; valrows=[]
     for name,est in models.items():
-        pipe=Pipeline([("prep",prep),("model",est)])
+        pipe=Pipeline([("prep",make_preprocessor()),("model",est)])
         pipe.fit(X_train,y_train)
         p=pipe.predict_proba(X_val)[:,1]
         prec,rec,thr=precision_recall_curve(y_val,p)
