@@ -32,7 +32,7 @@
       "model": "Random Forest",
       "roc_auc": 0.8526363378025783,
       "pr_auc": 0.6649209291174405,
-      "threshold": 0.38392214462751373
+      "threshold": 0.38392214462751384
     },
     {
       "model": "Hist Gradient Boosting",
