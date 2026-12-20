@@ -32,6 +32,12 @@ def main():
     X=df
     numeric=X.select_dtypes(include=["number"]).columns.tolist()
     categorical=[c for c in X.columns if c not in numeric]
+    def make_preprocessor():
+        # Each estimator gets its own fitted preprocessing state.
+        return ColumnTransformer([
+          ("num",Pipeline([("impute",SimpleImputer(strategy="median")),("scale",StandardScaler())]),numeric),
+          ("cat",Pipeline([("impute",SimpleImputer(strategy="most_frequent")),("onehot",OneHotEncoder(handle_unknown="ignore",sparse_output=False))]),categorical)
+        ])
     prep=ColumnTransformer([
       ("num",Pipeline([("impute",SimpleImputer(strategy="median")),("scale",StandardScaler())]),numeric),
       ("cat",Pipeline([("impute",SimpleImputer(strategy="most_frequent")),("onehot",OneHotEncoder(handle_unknown="ignore",sparse_output=False))]),categorical)
