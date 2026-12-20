@@ -29,6 +29,9 @@ streamlit run app.py
 ## Data
 IBM public sample: https://github.com/IBM/telco-customer-churn-on-icp4d/blob/master/data/Telco-Customer-Churn.csv (7,043 rows). The repository is archived; cite IBM and review its license/terms before redistribution. Raw data is downloaded locally and not committed.
 
+## Verified evaluation results
+The CI workflow publishes the metrics produced by the latest full training run in [`docs/model_metrics.json`](docs/model_metrics.json). Scores are from a held-out test split of IBM's fictional sample; they are not production performance estimates.
+
 ## Outputs
 `outputs/model_metrics.json`, `outputs/permutation_importance.csv`, `models/best_model.joblib`, and `outputs/telco_churn.db`.
 
