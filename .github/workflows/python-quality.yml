@@ -1,15 +1,38 @@
-name: Python quality checks
+name: Churn model validation
 on:
   push:
   pull_request:
   workflow_dispatch:
 jobs:
-  compile:
+  validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Compile Python files
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Compile source
         run: python -m compileall -q .
+      - name: Download published IBM sample
+        run: python download_data.py
+      - name: Train and evaluate models
+        run: python train.py
+      - name: Validate model artifacts and metrics
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json, joblib
+          required = ["outputs/model_metrics.json", "outputs/permutation_importance.csv", "outputs/telco_churn.db", "models/best_model.joblib"]
+          missing = [p for p in required if not Path(p).exists() or Path(p).stat().st_size == 0]
+          assert not missing, f"Missing artifacts: {missing}"
+          metrics = json.loads(Path(required[0]).read_text())
+          assert metrics["dataset_rows"] == 7043
+          assert 0 <= metrics["test"]["roc_auc"] <= 1
+          assert 0 <= metrics["test"]["pr_auc"] <= 1
+          bundle = joblib.load(required[3])
+          assert "pipeline" in bundle and "threshold" in bundle and 0 <= bundle["threshold"] <= 1
+          print(json.dumps(metrics, indent=2))
+          PY
