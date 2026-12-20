@@ -1,12 +1,16 @@
 name: Churn model validation
 on:
   push:
+    paths-ignore:
+      - 'docs/screenshots/**'
   pull_request:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,3 +40,46 @@ jobs:
           assert "pipeline" in bundle and "threshold" in bundle and 0 <= bundle["threshold"] <= 1
           print(json.dumps(metrics, indent=2))
           PY
+      - name: Install browser for genuine dashboard screenshot
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Capture model-backed dashboard screenshot
+        run: |
+          streamlit run app.py --server.headless true --server.port 8501 > /tmp/streamlit.log 2>&1 &
+          python - <<'PY'
+          import time
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          Path("docs/screenshots").mkdir(parents=True, exist_ok=True)
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page(viewport={"width": 1440, "height": 1200}, device_scale_factor=1)
+              last = None
+              for _ in range(45):
+                  try:
+                      page.goto("http://127.0.0.1:8501", wait_until="domcontentloaded", timeout=8000)
+                      page.get_by_text("Customer Churn & Retention Intelligence", exact=True).wait_for(timeout=15000)
+                      last = None
+                      break
+                  except Exception as exc:
+                      last = exc
+                      time.sleep(2)
+              if last:
+                  raise last
+              page.screenshot(path="docs/screenshots/dashboard.png", full_page=True)
+              browser.close()
+          PY
+      - name: Publish screenshot in repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots/dashboard.png
+          if ! git diff --cached --quiet; then
+            git commit -m "Add verified dashboard screenshot"
+            git push
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: churn-dashboard-screenshot
+          path: docs/screenshots/dashboard.png
