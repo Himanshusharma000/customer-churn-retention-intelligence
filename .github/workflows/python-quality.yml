@@ -7,6 +7,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -76,11 +79,17 @@ jobs:
           PY
       - name: Publish screenshot in repository
         run: |
+          cp docs/screenshots/dashboard.png /tmp/dashboard.png
+          cp docs/model_metrics.json /tmp/summary.json
+          git fetch origin main
+          git reset --hard origin/main
+          cp /tmp/dashboard.png docs/screenshots/dashboard.png
+          cp /tmp/summary.json docs/model_metrics.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/screenshots/dashboard.png docs/model_metrics.json
           if ! git diff --cached --quiet; then
-            git commit -m "Add verified dashboard screenshot"
+            git commit -m "Add verified dashboard screenshot and model metrics"
             git push
           fi
       - uses: actions/upload-artifact@v4
