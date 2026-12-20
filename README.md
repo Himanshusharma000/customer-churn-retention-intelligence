@@ -12,6 +12,8 @@ A reproducible churn workflow using IBM's public Telco Customer Churn sample (7,
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+# Optional: install SHAP explanations
+# pip install -r requirements-shap.txt
 python download_data.py
 python train.py
 streamlit run app.py
