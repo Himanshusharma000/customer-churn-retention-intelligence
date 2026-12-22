@@ -15,6 +15,12 @@
 
 ---
 
+## Premium portfolio workspace
+
+This repository is part of the three-project analytics suite. The [learning guide](docs/LEARNING_GUIDE.md) provides a verified project walkthrough, business use cases, formulas, technology explanations, interview questions and practice tasks. The shared one-command Mac setup and localhost launcher are available in [the portfolio hub](https://github.com/Himanshusharma000/ecommerce-business-intelligence/tree/main/portfolio).
+
+New pages include executive overview, customer insights, model evaluation, individual and batch scoring, permutation importance and learning resources. Training now saves anonymized test labels and scores for diagnostic threshold exploration. Test ROC-AUC is not a production guarantee.
+
 ## Project overview
 
 Customer churn is a business problem as well as a classification problem. This project builds a repeatable workflow around IBM's public Telco Customer Churn sample: prepare customer features, compare classification models, select a decision threshold using validation data, evaluate on a held-out test set, and expose a small scoring interface.
