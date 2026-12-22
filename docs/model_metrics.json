@@ -2,7 +2,7 @@
   "dataset_rows": 7043,
   "churn_prevalence": 0.2653698707936959,
   "selected_model": "Logistic Regression",
-  "threshold_selected_on_validation": 0.5642712739961347,
+  "threshold_selected_on_validation": 0.5642712739961986,
   "test": {
     "accuracy": 0.7601135557132718,
     "precision": 0.5338345864661654,
@@ -26,7 +26,7 @@
       "model": "Logistic Regression",
       "roc_auc": 0.859332454984629,
       "pr_auc": 0.6778004254236326,
-      "threshold": 0.5642712739961347
+      "threshold": 0.5642712739961986
     },
     {
       "model": "Random Forest",
