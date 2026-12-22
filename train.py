@@ -74,6 +74,7 @@ def main():
       "validation_model_comparison":[{"model":r[0],"roc_auc":r[1],"pr_auc":r[2],"threshold":r[3]} for r in valrows]
     }
     (OUT/"model_metrics.json").write_text(json.dumps(metrics,indent=2))
+    pd.DataFrame({"actual":y_test.to_numpy(),"score":probs}).to_csv(OUT/"test_predictions.csv",index=False)
     joblib.dump({"pipeline":pipe,"threshold":threshold,"features":list(X.columns)},MODELS/"best_model.joblib")
     # Permutation importance on held-out test; report it as predictive importance, not causality.
     imp=permutation_importance(pipe,X_test,y_test,n_repeats=8,random_state=42,scoring="average_precision",n_jobs=-1)
